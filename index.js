@@ -7,7 +7,7 @@ async function start() {
   const conn = makeWASocket({ version, auth: state, logger: pino({ level: 'silent' }), printQRInTerminal: true, browser: ['Hernandez Bot', 'Chrome', '1.0'] })
   conn.ev.on('creds.update', saveCreds)
 
-  // BIENVENIDA + DESPEDIDA - lo más importante
+  // BIENVENIDA + DESPEDIDA
   conn.ev.on('group-participants.update', async (u) => {
     try {
       if (u.action !== 'add' && u.action !== 'remove') return
@@ -21,18 +21,17 @@ async function start() {
     } catch {}
   })
 
-  // MENSAJES - solo .ping y .menu
+  // RESPONDE CON PUNTO Y SIN PUNTO
   conn.ev.on('messages.upsert', async ({ messages }) => {
     for (let m of messages) {
-      let text = m.message?.conversation || m.message?.extendedTextMessage?.text || ""
-      if (text === '.ping') await conn.sendMessage(m.key.remoteJid, { text: '🏓 Pong! Hernández Bot activo' })
-      if (text === '.menu') await conn.sendMessage(m.key.remoteJid, { text: 'Hernández Bot\n.menu\n.ping' })
-    }
-  })
+      if (m.key.fromMe) continue
+      let raw = m.message?.conversation || m.message?.extendedTextMessage?.text || ""
+      if (!raw) continue
+      // AQUÍ ESTÁ EL TRUCO: si empieza con . se lo quita, si no, lo deja igual
+      // así "ping" y ".ping" quedan igual
+      let text = raw.toLowerCase().trim()
+      if (text.startsWith('.')) text = text.slice(1).trim()
+      if (text.startsWith('!')) text = text.slice(1).trim()
+      let chat = m.key.remoteJid
 
-  conn.ev.on('connection.update', ({ connection, lastDisconnect }) => {
-    if (connection === 'open') console.log('[*] Conectado a Hernández Bot')
-    if (connection === 'close' && lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) start()
-  })
-}
-start()
+      if (text === 'ping
