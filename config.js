@@ -1,3 +1,3 @@
-global.owner = ['5210000000000'] // pon tu número aquí
+global.owner = ['212657722815']
 global.botname = 'Hernández Bot'
 global.prefix = '.'
