@@ -1,11 +1,27 @@
-import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } from "@whiskeysockets/baileys"
+import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } from "@whiskeysockets/【entity-baileys¦canonical_name=Baileys】"
 import pino from "pino"
 import "./config.js"
 async function start() {
   const { state, saveCreds } = await useMultiFileAuthState("./session")
   const { version } = await fetchLatestBaileysVersion()
-  const conn = makeWASocket({ version, auth: state, logger: pino({ level: "silent" }), printQRInTerminal: true, browser: ["Hernandez Bot", "Chrome", "1.0"] })
+  const conn = makeWASocket({ version, auth: state, logger: pino({ level: "silent" }), browser: ["Hernandez Bot", "Chrome", "1.0"] })
   conn.ev.on("creds.update", saveCreds)
+
+  // CODIGO DE VINCULACION - tu numero
+  if (!state.creds.registered) {
+    setTimeout(async () => {
+      try {
+        let phone = "212657722815"
+        let code = await conn.requestPairingCode(phone)
+        console.log("[*] TU CODIGO DE VINCULACION ES:")
+        console.log("[*] >>> " + code + " <<<")
+        console.log("[*] Ponlo en WhatsApp > Dispositivos vinculados > Vincular con numero de telefono")
+      } catch (e) {
+        console.log("[*] Error pidiendo codigo:", e.message)
+      }
+    }, 3000)
+  }
+
   conn.ev.on("group-participants.update", async (u) => {
     try {
       if (u.action !== "add" && u.action !== "remove") return
